@@ -1,0 +1,5 @@
+allowBuilds:
+  lefthook: true
+minimumReleaseAgeExclude:
+  - "@types/node@26.6.12"
+  - react-router@8.5.4
