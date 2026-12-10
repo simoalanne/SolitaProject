@@ -85,7 +85,7 @@ The backend improves the raw responses by applying custom sorting, filtering, an
 
 ### AI-Assisted Text Analysis
 
-An LLM (Gemini) assists with evaluating:
+An LLM, through any OpenAI compatible API, assists with evaluating:
 
 - Project description (strategic fit, novelty)
 - Company role descriptions (clarity, relevance)
@@ -156,19 +156,25 @@ pnpm typecheck    # tsc
 
 The project deploys to Vercel as is: the frontend is built with Vite and served
 statically, and `api/index.ts` runs the Express app as a serverless function
-(see `vercel.json`). Set `GEMINI_API_KEY` in the project's environment variables.
+(see `vercel.json`). Set the AI variables below in the project's environment variables.
 
 ### Environment Variables
 
-Create `.env` in the project root:
+AI analysis works with any OpenAI compatible chat completions API, such as
+OpenAI, OpenRouter, Ollama, LM Studio or llama.cpp. Create `.env` in the project
+root with any of the following, all optional:
 
 ```
-GEMINI_API_KEY=your_key_here
-# Optional, defaults to gemini-flash-latest
-GOOGLE_GEMINI_MODEL=
+# Defaults to https://api.openai.com/v1
+AI_BASE_URL=http://localhost:11434/v1
+# Sent as a bearer token when set
+AI_API_KEY=
+# Sent as the model when set
+AI_MODEL=
 ```
 
-Optional: without the key the AI analysis is simply skipped.
+Without `AI_BASE_URL` and `AI_API_KEY` the AI analysis is simply skipped. The
+model must support structured outputs (`response_format` with a JSON schema).
 
 ## API Documentation
 
