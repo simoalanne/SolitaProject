@@ -1,9 +1,5 @@
 import { useState } from "react";
-import {
-  type FinancialData,
-  FinancialDataSchema,
-  validateInput,
-} from "../../shared/schema.ts";
+import { type FinancialData, FinancialDataSchema, validateInput } from "../../shared/schema.ts";
 import { useTranslation } from "../i18n/useTranslation.tsx";
 import parseKauppalehtiData from "../utils/kauppalehtiParser.ts";
 import ToastMessage from "./ToastMessage.tsx";

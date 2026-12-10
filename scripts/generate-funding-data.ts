@@ -13,7 +13,7 @@ const fetchCsv = async (): Promise<string> => {
 
   await page.goto(
     "https://tietopankki.businessfinland.fi/anonymous/extensions/fundingawarded/fundingawarded.html",
-    { waitUntil: "networkidle" }
+    { waitUntil: "networkidle" },
   );
 
   // The button which has the scope needed is on the Customers tab
@@ -24,12 +24,7 @@ const fetchCsv = async (): Promise<string> => {
     // The export function lives in the Angular scope of the button. It's
     // replicated here with fetch instead of opening the file in a new tab.
     const scope = (window as any).angular.element(btn).scope();
-    const file = await scope.ext.model.exportData(
-      "CSV_C",
-      "/qHyperCubeDef",
-      "filename",
-      true
-    );
+    const file = await scope.ext.model.exportData("CSV_C", "/qHyperCubeDef", "filename", true);
     const qUrl = file.result ? file.result.qUrl : file.qUrl;
     const res = await fetch(scope.getBasePath() + qUrl);
     return res.text();
@@ -55,11 +50,6 @@ for (const row of (await fetchCsv()).split("\n").slice(1)) {
   (fundingData[businessId] ??= []).push({ year, amount, isLoan });
 }
 
-const outputFile = new URL(
-  "../server/businessFinlandFundingData.json",
-  import.meta.url
-);
+const outputFile = new URL("../server/businessFinlandFundingData.json", import.meta.url);
 await writeFile(outputFile, JSON.stringify(fundingData));
-console.log(
-  `Data written to ${outputFile.pathname} in ${(Date.now() - startTime) / 1000}s`
-);
+console.log(`Data written to ${outputFile.pathname} in ${(Date.now() - startTime) / 1000}s`);

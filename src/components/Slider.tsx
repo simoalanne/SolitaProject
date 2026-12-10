@@ -36,18 +36,14 @@ const Slider = ({
 
   const formatVal = (val: number) => {
     return type === "decimal" ? `${Math.round(val * 100)}%` : val;
-  }
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
     const onClickOutside = (e: MouseEvent) => {
-      if (
-        open &&
-        wrapperRef.current &&
-        !wrapperRef.current.contains(e.target as Node)
-      ) {
+      if (open && wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     };
@@ -64,68 +60,64 @@ const Slider = ({
   }, [open]);
 
   return (
-   <div className="slider-container" ref={wrapperRef}>
-  <div className="slider-label">
-    {label}
-    {tooltip && (
-      <span className={`slider-tooltip ${open ? "open" : ""}`}>
-        <button
-          type="button"
-          className="slider-tooltip-button"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls={`${label.replace(/\s+/g, "-")}-popover`}
-          onClick={(e) => {
-            e.stopPropagation();
-            setOpen((s) => !s);
-          }}
-        >
-          <span className="slider-tooltip-icon">ⓘ</span>
-        </button>
-        <div
-          id={`${label.replace(/\s+/g, "-")}-popover`}
-          className="slider-popover"
-          role="dialog"
-          aria-label={label + " help"}
-          tabIndex={-1}
-          ref={popoverRef}
-        >
-          {tooltip}
-        </div>
-      </span>
-    )}
-  </div>
-  <div className="slider-wrapper">
-    <input
-      aria-label="slider-input"
-      type="range"
-      min={min}
-      max={max}
-      disabled={readonly}
-      step={step}
-      value={value}
-      onChange={handleChange}
-      className="slider"
-    />
-
-    {defaultValue !== undefined && value !== defaultValue && (
-      <div
-        className="slider-default-value"
-        style={{ left: `${((defaultValue - min) / (max - min)) * 100}%` }}
-      >
-        {formatVal(defaultValue)}
+    <div className="slider-container" ref={wrapperRef}>
+      <div className="slider-label">
+        {label}
+        {tooltip && (
+          <span className={`slider-tooltip ${open ? "open" : ""}`}>
+            <button
+              type="button"
+              className="slider-tooltip-button"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              aria-controls={`${label.replace(/\s+/g, "-")}-popover`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpen((s) => !s);
+              }}
+            >
+              <span className="slider-tooltip-icon">ⓘ</span>
+            </button>
+            <div
+              id={`${label.replace(/\s+/g, "-")}-popover`}
+              className="slider-popover"
+              role="dialog"
+              aria-label={label + " help"}
+              tabIndex={-1}
+              ref={popoverRef}
+            >
+              {tooltip}
+            </div>
+          </span>
+        )}
       </div>
-    )}
+      <div className="slider-wrapper">
+        <input
+          aria-label="slider-input"
+          type="range"
+          min={min}
+          max={max}
+          disabled={readonly}
+          step={step}
+          value={value}
+          onChange={handleChange}
+          className="slider"
+        />
 
-    <div
-      className="slider-value"
-      style={{ left: `${((value - min) / (max - min)) * 100}%` }}
-    >
-      {formatVal(value)}
+        {defaultValue !== undefined && value !== defaultValue && (
+          <div
+            className="slider-default-value"
+            style={{ left: `${((defaultValue - min) / (max - min)) * 100}%` }}
+          >
+            {formatVal(defaultValue)}
+          </div>
+        )}
+
+        <div className="slider-value" style={{ left: `${((value - min) / (max - min)) * 100}%` }}>
+          {formatVal(value)}
+        </div>
+      </div>
     </div>
-  </div>
-</div>
-
   );
 };
 

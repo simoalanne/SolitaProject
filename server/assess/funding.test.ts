@@ -7,7 +7,7 @@ const assess = (businessId: string) =>
     businessId,
     baseProjectAssessmentConfig.fundingHistory,
     baseProjectAssessmentConfig.thresholds.fundingHistory,
-    false
+    false,
   );
 
 describe("getFundingHistoryForCompany", () => {

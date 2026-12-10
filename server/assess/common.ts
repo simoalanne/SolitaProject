@@ -18,9 +18,7 @@ export const makeRule = (
   configRule: Configuration["financialRisk" | "fundingHistory"][string],
   ...prefixArgs: any[]
 ): ResolvedRule => {
-  const params = configRule.params
-    ? Object.values(configRule.params).map((p) => p.value)
-    : [];
+  const params = configRule.params ? Object.values(configRule.params).map((p) => p.value) : [];
   return {
     result: fn(...prefixArgs, ...params),
     weight: configRule.weight,
@@ -36,9 +34,7 @@ export const makeRule = (
  * @returns Weighted percentage as a number between 0 and 1.
  * @throws If any value is out of range [0, 1] or total weight is 0.
  */
-export const weightedPercentage = (
-  items: { weight: number; value?: number }[]
-) => {
+export const weightedPercentage = (items: { weight: number; value?: number }[]) => {
   const filtered = items.filter((item) => item.value !== undefined) as {
     weight: number;
     value: number;
@@ -48,9 +44,7 @@ export const weightedPercentage = (
 
   const sum = filtered.reduce((acc, item) => {
     if (item.value! < 0 || item.value! > 1)
-      throw new Error(
-        `Weighted percentage received out-of-range value: ${item.value}`
-      );
+      throw new Error(`Weighted percentage received out-of-range value: ${item.value}`);
     return acc + item.value! * item.weight;
   }, 0);
 
@@ -66,7 +60,7 @@ export const weightedPercentage = (
  */
 export const percentageToEnum = <T extends Record<string, number>>(
   percent: number,
-  thresholds: T
+  thresholds: T,
 ): keyof T => {
   const sorted = Object.entries(thresholds).sort((a, b) => a[1] - b[1]);
   const found = sorted.find(([, threshold]) => percent <= threshold);
@@ -84,7 +78,7 @@ export const percentageToEnum = <T extends Record<string, number>>(
  */
 export const enumToPercentage = <T extends Record<string, number>>(
   enumValue: keyof T,
-  thresholds: T
+  thresholds: T,
 ): number => Object.entries(thresholds).find(([key]) => key === enumValue)![1];
 
 export type Assessment<K extends string, Code extends string = string> = {
@@ -102,10 +96,10 @@ export type Assessment<K extends string, Code extends string = string> = {
 export const makeAssessment = <
   T extends Record<string, number>,
   K extends keyof T & string = keyof T & string,
-  Code extends string = string
+  Code extends string = string,
 >(
   rules: (ResolvedRule & { result: Rule & { code: Code } })[],
-  thresholds: T
+  thresholds: T,
 ): Assessment<K, Code> => {
   // the rules are filtered twice because rules with n/a outcome should not affect
   // the score but should still be included in the final output
@@ -152,5 +146,4 @@ export const avg = (numbers?: number[]): number | null => {
 export const clamp = (num: number, min: number, max: number): number =>
   Math.min(Math.max(num, min), max);
 
-export const roundToTwoDecimals = (num: number): number =>
-  Math.round(num * 100) / 100;
+export const roundToTwoDecimals = (num: number): number => Math.round(num * 100) / 100;

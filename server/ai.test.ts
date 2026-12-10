@@ -9,7 +9,7 @@ describe.skipIf(!process.env.GEMINI_API_KEY)("generateFeedbackForCompany", () =>
   it("Should return strong fit feedback", async () => {
     const result = await generateFeedbackForCompany(
       project,
-      "A company specializing in photovoltaic panel installation, grid integration, and renewable energy maintenance."
+      "A company specializing in photovoltaic panel installation, grid integration, and renewable energy maintenance.",
     );
     expect(result?.relevancy).toBe("green");
     expect(result?.clarity).toBe("green");
@@ -18,7 +18,7 @@ describe.skipIf(!process.env.GEMINI_API_KEY)("generateFeedbackForCompany", () =>
   it("Should return weak fit feedback", async () => {
     const result = await generateFeedbackForCompany(
       project,
-      "A marketing agency focused on social media campaigns for consumer brands."
+      "A marketing agency focused on social media campaigns for consumer brands.",
     );
     expect(result?.relevancy).toBe("red");
     expect(result?.clarity).toBe("green");

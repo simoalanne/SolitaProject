@@ -16,24 +16,27 @@ const AnalysisList = ({ explanations }: AnalysisListProps) => {
     return (
       <>
         {parts.map((part, index) =>
-          /^\d+(?:\.\d+)*[€%]?$/.test(part) ? <strong key={index}>{part}</strong> : part
+          /^\d+(?:\.\d+)*[€%]?$/.test(part) ? <strong key={index}>{part}</strong> : part,
         )}
       </>
     );
-  }
+  };
 
-  const getOutcomeIcon = (outcome: string) => ({
-    favorable: <CheckCircle className="analysis-icon favorable" />,
-    unfavorable: <XCircle className="analysis-icon unfavorable" />,
-    "n/a": <MinusCircle className="analysis-icon na" />,
-  }[outcome]);
+  const getOutcomeIcon = (outcome: string) =>
+    ({
+      favorable: <CheckCircle className="analysis-icon favorable" />,
+      unfavorable: <XCircle className="analysis-icon unfavorable" />,
+      "n/a": <MinusCircle className="analysis-icon na" />,
+    })[outcome];
 
   return (
     <ul className="analysis-list">
       {explanations.map((e) => (
         <li key={e.key} className={`analysis-item ${e.outcome === "n/a" ? "na" : e.outcome}`}>
           {getOutcomeIcon(e.outcome)}
-          <span className="analysis-text"><BoldNumericPartsFromString text={t(e.key, e.params)} /></span>
+          <span className="analysis-text">
+            <BoldNumericPartsFromString text={t(e.key, e.params)} />
+          </span>
         </li>
       ))}
     </ul>

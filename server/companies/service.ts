@@ -19,7 +19,7 @@ const baseUrl = "https://avoindata.prh.fi/opendata-ytj-api/v3/companies";
  * @returns List with single matched company or empty list if not found
  */
 export const getCompanyNameFromBusinessId = async (
-  businessId: string
+  businessId: string,
 ): Promise<CompanySuggestion[]> => {
   const data = await fetch(`${baseUrl}?businessId=${businessId}`);
   const transformed = transformApiResponse(await data.json(), "");
@@ -33,14 +33,9 @@ export const getCompanyNameFromBusinessId = async (
  * @param limit - Maximum number of results to return
  * @returns List of matched companies
  */
-export const autoCompleteCompanyName = async (
-  partialName: string,
-  limit: number
-) => {
+export const autoCompleteCompanyName = async (partialName: string, limit: number) => {
   // there is no limit param in the API so the results are sliced manually
-  const data = await fetch(
-    `${baseUrl}?name=${encodeURIComponent(partialName)}`
-  );
+  const data = await fetch(`${baseUrl}?name=${encodeURIComponent(partialName)}`);
   const transformed = transformApiResponse(await data.json(), partialName);
   return transformed.slice(0, limit);
 };
@@ -52,33 +47,32 @@ export const autoCompleteCompanyName = async (
  * @param targetName - The name to compare against for sorting
  * @returns List of matched companies
  */
-const transformApiResponse = (
-  json: YtjApiResponse,
-  targetName: string
-): CompanySuggestion[] => {
+const transformApiResponse = (json: YtjApiResponse, targetName: string): CompanySuggestion[] => {
   if (json.totalResults === 0) return [];
   const target = targetName.toLowerCase().trim();
-  return json.companies
-    .map((company) => ({
-      businessId: company.businessId.value,
-      name: company.names[0].name,
-    }))
-    .map((company) => {
-      const normalized = company.name.toLowerCase().trim();
-      return {
-        company,
-        startsWithTarget: normalized.startsWith(target),
-        distance: distance(normalized, target),
-        length: normalized.length,
-      };
-    })
-    // Names starting with the target first, then the closest by Levenshtein
-    // distance, then the shortest
-    .sort(
-      (a, b) =>
-        Number(b.startsWithTarget) - Number(a.startsWithTarget) ||
-        a.distance - b.distance ||
-        a.length - b.length
-    )
-    .map(({ company }) => company);
+  return (
+    json.companies
+      .map((company) => ({
+        businessId: company.businessId.value,
+        name: company.names[0].name,
+      }))
+      .map((company) => {
+        const normalized = company.name.toLowerCase().trim();
+        return {
+          company,
+          startsWithTarget: normalized.startsWith(target),
+          distance: distance(normalized, target),
+          length: normalized.length,
+        };
+      })
+      // Names starting with the target first, then the closest by Levenshtein
+      // distance, then the shortest
+      .sort(
+        (a, b) =>
+          Number(b.startsWithTarget) - Number(a.startsWithTarget) ||
+          a.distance - b.distance ||
+          a.length - b.length,
+      )
+      .map(({ company }) => company)
+  );
 };

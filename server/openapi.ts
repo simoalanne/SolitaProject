@@ -25,17 +25,13 @@ const openApiDoc = {
         },
         responses: {
           "200": jsonResponse("ProjectOutput"),
-          "400": jsonResponse(
-            "ValidationErrors",
-            "Bad Request - Invalid input data"
-          ),
+          "400": jsonResponse("ValidationErrors", "Bad Request - Invalid input data"),
         },
       },
     },
     "/api/config": {
       get: {
-        summary:
-          "Fetches the configuration that the project assessment uses by default.",
+        summary: "Fetches the configuration that the project assessment uses by default.",
         responses: { "200": jsonResponse("Configuration") },
       },
     },
@@ -83,7 +79,7 @@ const openApiDoc = {
       Object.entries(allSchemas).map(([name, schema]) => [
         name,
         z.toJSONSchema(schema, { unrepresentable: "any" }),
-      ])
+      ]),
     ),
   },
 };

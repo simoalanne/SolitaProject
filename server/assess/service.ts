@@ -5,10 +5,7 @@ import {
   type TrafficLight,
   type Configuration,
 } from "../../shared/schema.ts";
-import {
-  generateFeedback,
-  generateFeedbackForCompany,
-} from "../ai.ts";
+import { generateFeedback, generateFeedbackForCompany } from "../ai.ts";
 import { type ProjectAssessmentConfig } from "../config.ts";
 import deepMerge from "../deepMerge.ts";
 import { getFundingHistoryForCompany } from "./funding.ts";
@@ -21,12 +18,10 @@ import {
   weightedPercentage,
 } from "./common.ts";
 
-const assessProject = async (
-  projectInput: ProjectInput
-): Promise<ProjectOutput> => {
+const assessProject = async (projectInput: ProjectInput): Promise<ProjectOutput> => {
   const config = deepMerge<ProjectAssessmentConfig>(
     baseProjectAssessmentConfig,
-    projectInput.configuration
+    projectInput.configuration,
   );
   const startTime = Date.now();
   // Run company evaluation and feedback generation in parallel since they are independent from each other
@@ -37,17 +32,17 @@ const assessProject = async (
         const financialRisk = getFinancialRiskForCompany(
           company,
           config.financialRisk,
-          config.thresholds.financialRisk
+          config.thresholds.financialRisk,
         );
         const fundingHistory = getFundingHistoryForCompany(
           id,
           config.fundingHistory,
           config.thresholds.fundingHistory,
-          company.isStartupOrRDDriven
+          company.isStartupOrRDDriven,
         );
         const roleFeedback = await generateFeedbackForCompany(
           projectInput.generalDescription,
-          company.projectRoleDescription
+          company.projectRoleDescription,
         );
 
         const trafficLight = calculateCompanyTrafficLight(
@@ -56,7 +51,7 @@ const assessProject = async (
           financialRisk.rawScore,
           fundingHistory.rawScore,
           roleFeedback?.relevancy,
-          roleFeedback?.clarity
+          roleFeedback?.clarity,
         );
 
         return {
@@ -68,7 +63,7 @@ const assessProject = async (
           trafficLight: trafficLight.light,
           rawScore: trafficLight.rawScore,
         };
-      })
+      }),
     ),
     generateFeedback(projectInput.generalDescription),
   ]);
@@ -87,7 +82,7 @@ const assessProject = async (
     companyWeights,
     companyScores,
     projectFeedback?.innovationTrafficLight,
-    projectFeedback?.strategicFitTrafficLight
+    projectFeedback?.strategicFitTrafficLight,
   );
   const endTime = Date.now();
   return {
@@ -111,15 +106,15 @@ type WeightedItem = {
   value?: number | TrafficLight;
 };
 
-const calculateTrafficLight = (items: WeightedItem[], thresholds: ProjectAssessmentConfig["thresholds"]["trafficLight"]) => {
+const calculateTrafficLight = (
+  items: WeightedItem[],
+  thresholds: ProjectAssessmentConfig["thresholds"]["trafficLight"],
+) => {
   const rawScore = weightedPercentage(
     items.map(({ weight, value }) => ({
       weight,
-      value:
-        typeof value === "string"
-          ? enumToPercentage(value, thresholds)
-          : value,
-    }))
+      value: typeof value === "string" ? enumToPercentage(value, thresholds) : value,
+    })),
   );
   return {
     light: percentageToEnum(rawScore, thresholds),
@@ -133,14 +128,17 @@ const calculateCompanyTrafficLight = (
   financialRisk: number,
   fundingHistory: number,
   relevancy?: TrafficLight,
-  clarity?: TrafficLight
+  clarity?: TrafficLight,
 ) =>
-  calculateTrafficLight([
-    { weight: weights.financialRisk, value: financialRisk },
-    { weight: weights.fundingHistory, value: fundingHistory },
-    { weight: weights.descriptionRelevancy, value: relevancy },
-    { weight: weights.descriptionClarity, value: clarity },
-  ], trafficLightThresholds);
+  calculateTrafficLight(
+    [
+      { weight: weights.financialRisk, value: financialRisk },
+      { weight: weights.fundingHistory, value: fundingHistory },
+      { weight: weights.descriptionRelevancy, value: relevancy },
+      { weight: weights.descriptionClarity, value: clarity },
+    ],
+    trafficLightThresholds,
+  );
 
 const calculateOverallTrafficLight = (
   weights: ProjectAssessmentConfig["weights"],
@@ -148,32 +146,32 @@ const calculateOverallTrafficLight = (
   companyWeights: CompanyWeights,
   companyScores: { businessId: string; score: number }[],
   innovationScore?: TrafficLight,
-  strategicFitScore?: TrafficLight
+  strategicFitScore?: TrafficLight,
 ) => {
   const rawCompanyScore = weightedPercentage(
     companyScores.map((c) => ({
       weight: companyWeights[c.businessId],
       value: c.score,
-    }))
+    })),
   );
-  return calculateTrafficLight([
-    { weight: weights.project.allCompanyEvaluations, value: rawCompanyScore },
-    { weight: weights.project.innovation, value: innovationScore },
-    { weight: weights.project.strategicFit, value: strategicFitScore },
-  ], trafficLightThresholds);
+  return calculateTrafficLight(
+    [
+      { weight: weights.project.allCompanyEvaluations, value: rawCompanyScore },
+      { weight: weights.project.innovation, value: innovationScore },
+      { weight: weights.project.strategicFit, value: strategicFitScore },
+    ],
+    trafficLightThresholds,
+  );
 };
 
 type CompanyWeights = Record<BusinessId, number>;
 
 const calculateCompanyWeights = (
-  companyScores: { businessId: string; score: number; budget: number }[]
+  companyScores: { businessId: string; score: number; budget: number }[],
 ): CompanyWeights => {
   const totalBudget = companyScores.reduce((a, c) => a + c.budget, 0);
   return Object.fromEntries(
-    companyScores.map((c) => [
-      c.businessId,
-      roundToTwoDecimals(c.budget / totalBudget),
-    ])
+    companyScores.map((c) => [c.businessId, roundToTwoDecimals(c.budget / totalBudget)]),
   );
 };
 

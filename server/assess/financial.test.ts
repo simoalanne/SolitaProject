@@ -12,7 +12,7 @@ describe("getFinancialRiskForCompany", () => {
     const result = getFinancialRiskForCompany(
       data as any,
       baseProjectAssessmentConfig.financialRisk,
-      baseProjectAssessmentConfig.thresholds.financialRisk
+      baseProjectAssessmentConfig.thresholds.financialRisk,
     );
 
     expect(result.result).toBe("n/a");
@@ -29,7 +29,7 @@ describe("getFinancialRiskForCompany", () => {
     const result = getFinancialRiskForCompany(
       data as any,
       baseProjectAssessmentConfig.financialRisk,
-      baseProjectAssessmentConfig.thresholds.financialRisk
+      baseProjectAssessmentConfig.thresholds.financialRisk,
     );
     expect(result.result).toBe("high");
     expect(result.rawScore).toBe(0);
@@ -48,7 +48,7 @@ describe("getFinancialRiskForCompany", () => {
     const result = getFinancialRiskForCompany(
       data as any,
       baseProjectAssessmentConfig.financialRisk,
-      baseProjectAssessmentConfig.thresholds.financialRisk
+      baseProjectAssessmentConfig.thresholds.financialRisk,
     );
     expect(result.result).toBe("n/a");
   });
@@ -65,7 +65,7 @@ describe("getFinancialRiskForCompany", () => {
     const result = getFinancialRiskForCompany(
       data as any,
       baseProjectAssessmentConfig.financialRisk,
-      baseProjectAssessmentConfig.thresholds.financialRisk
+      baseProjectAssessmentConfig.thresholds.financialRisk,
     );
 
     expect(result).toBeTruthy();
@@ -84,7 +84,7 @@ describe("getFinancialRiskForCompany", () => {
     const result = getFinancialRiskForCompany(
       data as any,
       baseProjectAssessmentConfig.financialRisk,
-      baseProjectAssessmentConfig.thresholds.financialRisk
+      baseProjectAssessmentConfig.thresholds.financialRisk,
     );
 
     expect(result).toBeTruthy();
@@ -102,7 +102,7 @@ describe("getFinancialRiskForCompany", () => {
     const result = getFinancialRiskForCompany(
       data as any,
       baseProjectAssessmentConfig.financialRisk,
-      baseProjectAssessmentConfig.thresholds.financialRisk
+      baseProjectAssessmentConfig.thresholds.financialRisk,
     );
 
     expect(result).toBeTruthy();

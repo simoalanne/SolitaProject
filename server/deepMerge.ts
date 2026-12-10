@@ -8,10 +8,7 @@ const deepMerge = <T>(a: any, b: any): T => {
   if (!b) return a;
   const out = structuredClone(a);
   Object.entries(b).forEach(([k, v]) => {
-    out[k] =
-      v && typeof v === "object" && !Array.isArray(v)
-        ? deepMerge(out[k] ?? {}, v)
-        : v;
+    out[k] = v && typeof v === "object" && !Array.isArray(v) ? deepMerge(out[k] ?? {}, v) : v;
   });
   return out as T;
 };

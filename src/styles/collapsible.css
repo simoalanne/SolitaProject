@@ -20,11 +20,11 @@
   cursor: pointer;
   display: flex;
   align-items: center;
-  padding: .25rem;
+  padding: 0.25rem;
 }
 
 .chevron {
-  transition: transform .2s ease;
+  transition: transform 0.2s ease;
 }
 
 .chevron.open {
@@ -35,7 +35,7 @@
   display: grid;
   grid-template-rows: 0fr;
   overflow: hidden;
-  transition: grid-template-rows .3s ease;
+  transition: grid-template-rows 0.3s ease;
 }
 
 .panel.open {

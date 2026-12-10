@@ -10,10 +10,10 @@ export const useTranslation = () => {
     (key: TranslationKey, vars: Record<string, string | number> = {}) => {
       const template: string = translations[language][key] ?? key;
       return template.replace(/\{([^}]+)\}/g, (match, name: string) =>
-        name in vars ? String(vars[name]) : match
+        name in vars ? String(vars[name]) : match,
       );
     },
-    [language]
+    [language],
   );
 
   return { t, language };

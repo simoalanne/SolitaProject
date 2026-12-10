@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  getCompanyNameFromBusinessId,
-  autoCompleteCompanyName,
-} from "./service.ts";
+import { getCompanyNameFromBusinessId, autoCompleteCompanyName } from "./service.ts";
 
 describe("getCompanyNameFromBusinessId", () => {
   it("Should find Nokia Oyj with Business ID", async () => {

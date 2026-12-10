@@ -10,6 +10,7 @@ Full-stack application designed to evaluate multi-company R&D or innovation proj
 **3. User gets detailed feedback on the idea and likelihood of funding**
 
 ## Table of Contents
+
 - [Concept](#concept)
 - [Overview](#overview)
 - [Key Features](#key-features)
@@ -44,48 +45,60 @@ This tool has been developed in collaboration with **Solita Oy** and **Tampere U
 ### Frontend
 
 The UI is a responsive, form-driven interface with:
-- Live input validation and autocomplete  
+
+- Live input validation and autocomplete
 - Finnish and English localization
 - Light and dark mode support
 - About page that make it easy to understand how the tool works
 
 ### Multi-Company Assessment
+
 Users can define one or multiple participating companies, each with:
-- Business ID  
-- Budget and requested funding  
-- Role description  
-- Financial inputs when applicable  
-- Additional context such as whether the company should be treated as a startup or an R&D-driven organization  
+
+- Business ID
+- Budget and requested funding
+- Role description
+- Financial inputs when applicable
+- Additional context such as whether the company should be treated as a startup or an R&D-driven organization
 
 ### Financial Data Input
+
 Finland has no public API for company financials, so the tool provides two user-friendly alternatives:
-- Direct manual entry  
-- Smart parsing of pasted financial data copied directly from sources like Kauppalehti  
+
+- Direct manual entry
+- Smart parsing of pasted financial data copied directly from sources like Kauppalehti
 
 ### Funding History
+
 Historical funding information is sourced from Business Finland.  
 Because there is no official API for this data either, the repository includes:
-- A local dataset stored in the backend (`server/businessFinlandFundingData.json`)  
-- A Playwright-based automation script for downloading updated funding files from the Business Finland website (`pnpm generate-funding-data`)  
+
+- A local dataset stored in the backend (`server/businessFinlandFundingData.json`)
+- A Playwright-based automation script for downloading updated funding files from the Business Finland website (`pnpm generate-funding-data`)
 
 This keeps funding history data easily and reliably up to date.
 
 ### Enhanced PRH Company Search
+
 Company autocomplete and Business ID lookups rely on the existing PRH API.  
 The backend improves the raw responses by applying custom sorting, filtering, and name selection logic to provide more relevant results to end users.
 
 ### AI-Assisted Text Analysis
+
 An LLM (Gemini) assists with evaluating:
-- Project description (strategic fit, novelty)  
-- Company role descriptions (clarity, relevance)  
+
+- Project description (strategic fit, novelty)
+- Company role descriptions (clarity, relevance)
 
 The AI component is used only where interpretive text analysis adds meaningful value. It does not replace the rule-based evaluation.
 
 ### Configurable Rule Engine
+
 All rules and weights can be adjusted, including:
-- Financial ratio thresholds  
-- Funding risk parameters  
-- Category-level weightings  
+
+- Financial ratio thresholds
+- Funding risk parameters
+- Category-level weightings
 
 This enables tailoring the strictness of the evaluation or exploring alternative scoring models.
 
@@ -96,12 +109,12 @@ Company-level scores are scaled according to each company’s relative budget sh
 
 ## Tech Stack
 
-- Frontend: React, TypeScript, Vite  
-- Backend: Express, TypeScript, deployed as a Vercel serverless function (`api/index.ts`)  
-- Validation & Shared Models: Zod  
-- OpenAPI: Live API documentation generated from Zod schemas  
-- Automation: Playwright script for funding data retrieval (`scripts/generate-funding-data.ts`)  
-- Tooling: pnpm, Vitest, Oxlint, Oxfmt, Lefthook  
+- Frontend: React, TypeScript, Vite
+- Backend: Express, TypeScript, deployed as a Vercel serverless function (`api/index.ts`)
+- Validation & Shared Models: Zod
+- OpenAPI: Live API documentation generated from Zod schemas
+- Automation: Playwright script for funding data retrieval (`scripts/generate-funding-data.ts`)
+- Tooling: pnpm, Vitest, Oxlint, Oxfmt, Lefthook
 
 ## Project Structure
 
@@ -118,16 +131,19 @@ scripts/   Funding data generator
 Requires Node.js 24+ and pnpm.
 
 Install dependencies (also installs the Git hooks):
+
 ```
 pnpm install
 ```
 
 Development mode (the Vite dev server serves the API as well):
+
 ```
 pnpm dev
 ```
 
 Other scripts:
+
 ```
 pnpm build        # production build of the frontend
 pnpm test         # run tests
@@ -143,17 +159,21 @@ statically, and `api/index.ts` runs the Express app as a serverless function
 (see `vercel.json`). Set `GEMINI_API_KEY` in the project's environment variables.
 
 ### Environment Variables
+
 Create `.env` in the project root:
+
 ```
 GEMINI_API_KEY=your_key_here
 # Optional, defaults to gemini-flash-latest
 GOOGLE_GEMINI_MODEL=
 ```
+
 Optional: without the key the AI analysis is simply skipped.
 
 ## API Documentation
 
 OpenAPI documentation is available at runtime:
+
 ```
 http://localhost:5173/api/docs
 ```

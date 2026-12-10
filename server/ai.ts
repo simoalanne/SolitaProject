@@ -16,10 +16,7 @@ const ai = process.env.GEMINI_API_KEY ? new GoogleGenAI({}) : undefined;
  * Failures are logged and turned into `undefined` so that one failed AI call
  * doesn't fail the whole assessment.
  */
-const generateContent = async <T>(
-  schema: z.ZodType<T>,
-  prompt: string
-): Promise<T | undefined> => {
+const generateContent = async <T>(schema: z.ZodType<T>, prompt: string): Promise<T | undefined> => {
   if (!ai) return undefined;
   try {
     const response = await ai.models.generateContent({
@@ -43,23 +40,23 @@ const generateContent = async <T>(
 
 /** Generates feedback on the novelty and strategic fit of the project. */
 export const generateFeedback = (
-  projectDescription: string
+  projectDescription: string,
 ): Promise<LLMProjectAssessment | undefined> =>
   generateContent(
     LLMProjectAssessmentSchema,
     `Review the following business idea from a novelty and "strategic fit" perspective.
     Strategic fit means how well the project aligns with a Business Finland's goals and priorities.
-    Here is the Business idea: ${projectDescription}`
+    Here is the Business idea: ${projectDescription}`,
   );
 
 /** Generates feedback on how well a company fits the project. */
 export const generateFeedbackForCompany = (
   overallProjectDescription: string,
-  companyRoleDescription: string
+  companyRoleDescription: string,
 ): Promise<LLMCompanyRoleAssessment | undefined> =>
   generateContent(
     LLMCompanyRoleAssessmentSchema,
     `Evaluate how well the company fits into the project based on the following descriptions.
     Overall project description: ${overallProjectDescription}
-    Company role description: ${companyRoleDescription}`
+    Company role description: ${companyRoleDescription}`,
   );

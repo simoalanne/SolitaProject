@@ -27,7 +27,9 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  transition: transform 0.3s ease, background-color 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    background-color 0.3s ease;
 }
 
 /* Light theme */

@@ -1,15 +1,8 @@
 import express, { type Request, type Response } from "express";
 import { z } from "zod";
-import {
-  businessIdSchema,
-  ProjectInputSchema,
-  validateInput,
-} from "../shared/schema.ts";
+import { businessIdSchema, ProjectInputSchema, validateInput } from "../shared/schema.ts";
 import assessProject from "./assess/service.ts";
-import {
-  autoCompleteCompanyName,
-  getCompanyNameFromBusinessId,
-} from "./companies/service.ts";
+import { autoCompleteCompanyName, getCompanyNameFromBusinessId } from "./companies/service.ts";
 import baseProjectAssessmentConfig from "./config.ts";
 import openApiDoc from "./openapi.ts";
 
@@ -21,7 +14,7 @@ const validated =
   <T>(
     schema: z.ZodType<T>,
     key: "body" | "query",
-    handler: (data: T, res: Response) => Promise<unknown> | unknown
+    handler: (data: T, res: Response) => Promise<unknown> | unknown,
   ) =>
   async (req: Request, res: Response) => {
     const result = validateInput(req[key], schema);
@@ -39,7 +32,7 @@ app.post(
   "/api/assess",
   validated(ProjectInputSchema, "body", async (input, res) => {
     res.json(await assessProject(input));
-  })
+  }),
 );
 
 // Frontend reads the default configuration from here so that its defaults are
@@ -50,13 +43,9 @@ app.get("/api/config", (_, res) => {
 
 app.get(
   "/api/companies/by-business-id",
-  validated(
-    z.object({ businessId: businessIdSchema }),
-    "query",
-    async ({ businessId }, res) => {
-      res.json({ companies: await getCompanyNameFromBusinessId(businessId) });
-    }
-  )
+  validated(z.object({ businessId: businessIdSchema }), "query", async ({ businessId }, res) => {
+    res.json({ companies: await getCompanyNameFromBusinessId(businessId) });
+  }),
 );
 
 app.get(
@@ -69,8 +58,8 @@ app.get(
     "query",
     async ({ partialName, limit }, res) => {
       res.json({ companies: await autoCompleteCompanyName(partialName, limit) });
-    }
-  )
+    },
+  ),
 );
 
 app.get("/api/openapi.json", (_, res) => {

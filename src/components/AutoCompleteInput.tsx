@@ -23,12 +23,10 @@ const AutoCompleteInput = ({
   const [focused, setFocused] = useState(false);
   const shouldShowSuggestions = focused && suggestions.length > 0;
   return (
-    <div
-      style={{ display: "inline-block", width: "100%", position: "relative" }}
-    >
+    <div style={{ display: "inline-block", width: "100%", position: "relative" }}>
       <div style={{ position: "relative" }}>
         <input
-        aria-label="id-input"
+          aria-label="id-input"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onFocus={() => setFocused(true)}

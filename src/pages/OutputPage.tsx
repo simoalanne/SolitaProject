@@ -81,7 +81,7 @@ const OutputPage = ({ output }: { output: ProjectOutput }) => {
                         explanations={getExplanations(
                           evaluation.financialRisk.rules,
                           config.financialRisk,
-                          "fre"
+                          "fre",
                         )}
                       />
                     </Collapsible>
@@ -93,7 +93,7 @@ const OutputPage = ({ output }: { output: ProjectOutput }) => {
                         explanations={getExplanations(
                           evaluation.fundingHistory.rules,
                           config.fundingHistory,
-                          "fhe"
+                          "fhe",
                         )}
                       />
                     </Collapsible>

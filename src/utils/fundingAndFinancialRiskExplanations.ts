@@ -1,13 +1,9 @@
 import { type ProjectOutput } from "../../shared/schema.ts";
 import type { TranslationKey } from "../i18n/translations.ts";
-type FinancialRiskRules =
-  ProjectOutput["companyEvaluations"][number]["financialRisk"]["rules"];
-type FinancialRiskRulesShared =
-  ProjectOutput["metadata"]["usedConfiguration"]["financialRisk"];
-type FundingHistoryRules =
-  ProjectOutput["companyEvaluations"][number]["fundingHistory"]["rules"];
-type FundingHistoryRulesShared =
-  ProjectOutput["metadata"]["usedConfiguration"]["fundingHistory"];
+type FinancialRiskRules = ProjectOutput["companyEvaluations"][number]["financialRisk"]["rules"];
+type FinancialRiskRulesShared = ProjectOutput["metadata"]["usedConfiguration"]["financialRisk"];
+type FundingHistoryRules = ProjectOutput["companyEvaluations"][number]["fundingHistory"]["rules"];
+type FundingHistoryRulesShared = ProjectOutput["metadata"]["usedConfiguration"]["fundingHistory"];
 
 type Outcome = "favorable" | "unfavorable" | "n/a";
 
@@ -27,7 +23,7 @@ export type AnalysisExplanations = {
 export const getExplanations = (
   rules: FinancialRiskRules | FundingHistoryRules,
   sharedRules: FinancialRiskRulesShared | FundingHistoryRulesShared,
-  keyPrefix: string
+  keyPrefix: string,
 ): AnalysisExplanations => {
   const explanations = rules.map((rule) => {
     const sharedRule = sharedRules[rule.code as keyof typeof sharedRules] || {};
@@ -38,7 +34,7 @@ export const getExplanations = (
       Object.entries({ ...sharedParams, ...ruleValues }).map(([k, v]) => [
         k,
         v.type === "decimal" ? `${Math.round(v.value * 100)}%` : v.value,
-      ])
+      ]),
     );
 
     return {

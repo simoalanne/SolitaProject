@@ -23,13 +23,13 @@ type FinancialRiskAssesment = Assessment<FinancialRisk, FinancialRiskCodes>;
 export const getFinancialRiskForCompany = (
   companyInfo: Consortium[number],
   config: ProjectAssessmentConfig["financialRisk"],
-  financialRiskThresholds: ProjectAssessmentConfig["thresholds"]["financialRisk"]
+  financialRiskThresholds: ProjectAssessmentConfig["thresholds"]["financialRisk"],
 ): FinancialRiskAssesment => {
   const issues = sanityChecks(
     companyInfo.isStartupOrRDDriven,
     companyInfo.financialData,
     companyInfo.budget,
-    config.unrealisticBudget.params.budgetToRevenueRatio.value
+    config.unrealisticBudget.params.budgetToRevenueRatio.value,
   );
 
   if (issues) return issues;
@@ -44,10 +44,7 @@ export const getFinancialRiskForCompany = (
     makeRule(hasFailedToGrowRevenue, config.revenueNotGrowing, revenues),
   ];
 
-  return makeAssessment(
-    rules,
-    financialRiskThresholds
-  ) as FinancialRiskAssesment;
+  return makeAssessment(rules, financialRiskThresholds) as FinancialRiskAssesment;
 };
 
 /**
@@ -62,7 +59,7 @@ export const sanityChecks = (
   isStartupOrRDDriven: boolean,
   financialData: Consortium[number]["financialData"],
   budget: number,
-  budgetToRevenueThreshold: number
+  budgetToRevenueThreshold: number,
 ): FinancialRiskAssesment | undefined => {
   // 1. Startup or R&D driven companies are instanly marked as n/a to avoid misleading risk assessment.
   // Analysing these companies correctly requires more context and data than what's currently available.
@@ -70,9 +67,7 @@ export const sanityChecks = (
     return {
       result: "n/a",
       rawScore: 0,
-      rules: [
-        { code: "startupOrRDDriven" as FinancialRiskCodes, outcome: "n/a" },
-      ],
+      rules: [{ code: "startupOrRDDriven" as FinancialRiskCodes, outcome: "n/a" }],
     };
   }
 
@@ -81,14 +76,10 @@ export const sanityChecks = (
     return {
       result: "n/a",
       rawScore: 0,
-      rules: [
-        { code: "noFinancialData" as FinancialRiskCodes, outcome: "n/a" },
-      ],
+      rules: [{ code: "noFinancialData" as FinancialRiskCodes, outcome: "n/a" }],
     };
   }
-  const latestNonZeroRevenue = [...financialData.revenues]
-    .reverse()
-    .find((rev) => rev !== 0);
+  const latestNonZeroRevenue = [...financialData.revenues].reverse().find((rev) => rev !== 0);
 
   // 3. If the company is not generating any revenue, that is inherently high risk
   if (!latestNonZeroRevenue) {
@@ -107,7 +98,7 @@ export const sanityChecks = (
   const ruleResult = hasUnrealisticBudgetToRevenueRatio(
     latestNonZeroRevenue,
     budget,
-    budgetToRevenueThreshold
+    budgetToRevenueThreshold,
   );
 
   // 4. A budget thats on completely different scale than financials is also inherently high risk
@@ -117,7 +108,7 @@ export const sanityChecks = (
 };
 
 const returnDecimalValue = (value: number) =>
-  ({ value: roundToTwoDecimals(value), type: "decimal" } as const);
+  ({ value: roundToTwoDecimals(value), type: "decimal" }) as const;
 
 /**
  * Checks if the project budget relative to latest revenue is unrealistic.
@@ -128,7 +119,7 @@ const returnDecimalValue = (value: number) =>
 export const hasUnrealisticBudgetToRevenueRatio = (
   latestRevenue: number,
   projectBudget: number,
-  threshold: number
+  threshold: number,
 ): FinancialRiskRule => {
   const ratio = projectBudget / latestRevenue;
   const positive = ratio <= threshold;
@@ -149,7 +140,7 @@ export const hasUnrealisticBudgetToRevenueRatio = (
 export const hasManyConsecutiveLosses = (
   profits: number[],
   startingIndex: number,
-  maxAllowed: number
+  maxAllowed: number,
 ): FinancialRiskRule => {
   let currentStreak = 0;
   let maxStreak = 0;
@@ -175,11 +166,9 @@ export const hasManyConsecutiveLosses = (
 export const hasLowProfitMargin = (
   revenues: number[],
   profits: number[],
-  threshold: number
+  threshold: number,
 ): FinancialRiskRule => {
-  const profitRevs = profits.map((profit, i) =>
-    revenues[i] === 0 ? 0 : profit / revenues[i]
-  );
+  const profitRevs = profits.map((profit, i) => (revenues[i] === 0 ? 0 : profit / revenues[i]));
   const averageMargin = avg(profitRevs)!;
   const positive = averageMargin >= threshold;
   return {
@@ -196,8 +185,7 @@ export const hasLowProfitMargin = (
  */
 const stddev = (numbers: number[]): number => {
   const mean = avg(numbers)!;
-  const variance =
-    numbers.reduce((sum, num) => sum + (num - mean) ** 2, 0) / numbers.length;
+  const variance = numbers.reduce((sum, num) => sum + (num - mean) ** 2, 0) / numbers.length;
   return Math.sqrt(variance);
 };
 
@@ -209,13 +197,11 @@ const stddev = (numbers: number[]): number => {
  */
 export const hasHighRevenueVolatility = (
   revenues: number[],
-  threshold: number
+  threshold: number,
 ): FinancialRiskRule => {
   const growthRates = revenues
     .slice(1)
-    .map((val, i) =>
-      revenues[i] === 0 ? 0 : (val - revenues[i]) / revenues[i]
-    );
+    .map((val, i) => (revenues[i] === 0 ? 0 : (val - revenues[i]) / revenues[i]));
   const volatility = stddev(growthRates);
   const positive = volatility <= threshold;
 
@@ -238,13 +224,12 @@ export const hasHighRevenueVolatility = (
 export const hasFailedToGrowRevenue = (
   revenues: number[],
   thresholdYears: number,
-  growthRateThreshold: number
+  growthRateThreshold: number,
 ): Rule => {
   let currentStreak = 0;
   let maxStreak = 0;
   revenues.slice(1).forEach((rev, i) => {
-    currentStreak =
-      rev <= revenues[i] * (1 + growthRateThreshold) ? currentStreak + 1 : 0;
+    currentStreak = rev <= revenues[i] * (1 + growthRateThreshold) ? currentStreak + 1 : 0;
     maxStreak = Math.max(maxStreak, currentStreak);
   });
 

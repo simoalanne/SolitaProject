@@ -74,7 +74,7 @@ const InputPage = () => {
     const response = await fetch(
       isBusinessId(input)
         ? `/api/companies/by-business-id?businessId=${encodeURIComponent(input)}`
-        : `/api/companies/autocomplete?partialName=${encodeURIComponent(input)}&limit=5`
+        : `/api/companies/autocomplete?partialName=${encodeURIComponent(input)}&limit=5`,
     );
     setSuggestions(response.ok ? (await response.json()).companies : []);
   }, 300);
@@ -87,11 +87,10 @@ const InputPage = () => {
     validateInput(form, ProjectInputSchema).errors?.map((e) => [
       e.path.join("."),
       errorMessage(e.errorCodes[0]),
-    ]) ?? []
+    ]) ?? [],
   );
 
-  const updateForm = (path: Path, value: unknown) =>
-    setForm((prev) => setIn(prev, path, value));
+  const updateForm = (path: Path, value: unknown) => setForm((prev) => setIn(prev, path, value));
 
   /** Props that make the field show its error while it's focused. */
   const fieldProps = (path: Path, className = "") => {
@@ -160,7 +159,7 @@ const InputPage = () => {
             const path = (field: keyof Company) => ["consortium", index, field];
             const businessIdError = errors[path("businessId").join(".")];
             const pickedName = pickedCompanies.find(
-              (c) => c.businessId === company.businessId
+              (c) => c.businessId === company.businessId,
             )?.name;
 
             return (
@@ -209,9 +208,7 @@ const InputPage = () => {
                     aria-label="funding-input"
                     type="number"
                     value={company.requestedFunding || ""}
-                    onChange={(e) =>
-                      updateForm(path("requestedFunding"), Number(e.target.value))
-                    }
+                    onChange={(e) => updateForm(path("requestedFunding"), Number(e.target.value))}
                     placeholder={t("requested_funding_placeholder", {
                       min: fieldsMetadata.requestedFunding.min,
                     })}
@@ -278,9 +275,7 @@ const InputPage = () => {
           configuration={form.configuration}
           defaults={defaults}
           updateConfig={(path: ConfigPath, value) => updateForm(["configuration", ...path], value)}
-          onResetSection={(section) =>
-            updateForm(["configuration", section], defaults?.[section])
-          }
+          onResetSection={(section) => updateForm(["configuration", section], defaults?.[section])}
         />
         <br />
       </div>

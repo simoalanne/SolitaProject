@@ -1,12 +1,7 @@
 import type { FundingHistory, Rule } from "../../shared/schema.ts";
 import type { ProjectAssessmentConfig } from "../config.ts";
 import fundingDataJson from "../businessFinlandFundingData.json" with { type: "json" };
-import {
-  makeAssessment,
-  makeRule,
-  outcomeFromBool,
-  type Assessment,
-} from "./common.ts";
+import { makeAssessment, makeRule, outcomeFromBool, type Assessment } from "./common.ts";
 
 export type FundingEntry = { year: number; amount: number; isLoan: boolean };
 export type FundingData = Record<string, FundingEntry[]>;
@@ -27,7 +22,7 @@ export const getFundingHistoryForCompany = (
   businessId: string,
   config: ProjectAssessmentConfig["fundingHistory"],
   thresholds: ProjectAssessmentConfig["thresholds"]["fundingHistory"],
-  isStartupOrRDDriven: boolean
+  isStartupOrRDDriven: boolean,
 ): FundingAsssementment => {
   const fundingEntry = fundingData[businessId];
 
@@ -40,18 +35,8 @@ export const getFundingHistoryForCompany = (
   }
 
   const rules = [
-    makeRule(
-      hasTooRecentFunding,
-      config.tooRecentFunding,
-      fundingEntry,
-      isStartupOrRDDriven
-    ),
-    makeRule(
-      hasTooManyInstances,
-      config.tooManyInstances,
-      fundingEntry,
-      isStartupOrRDDriven
-    ),
+    makeRule(hasTooRecentFunding, config.tooRecentFunding, fundingEntry, isStartupOrRDDriven),
+    makeRule(hasTooManyInstances, config.tooManyInstances, fundingEntry, isStartupOrRDDriven),
   ];
 
   return makeAssessment(rules, thresholds) as FundingAsssementment;
@@ -69,7 +54,7 @@ export const hasTooRecentFunding = (
   funding: FundingEntry[],
   isStartupOrRDDriven: boolean,
   minYearsAgo: number,
-  startupMinYearsAgo: number
+  startupMinYearsAgo: number,
 ): FundingRule => {
   // The threshold should generally be configured to be lower for startups and R&D driven companies
   const thresholdToUse = isStartupOrRDDriven ? startupMinYearsAgo : minYearsAgo;
@@ -93,7 +78,7 @@ export const hasTooManyInstances = (
   funding: FundingEntry[],
   isStartupOrRDDriven: boolean,
   maxAllowed: number,
-  maxAllowedForStartups: number
+  maxAllowedForStartups: number,
 ): FundingRule => {
   const count = funding.length;
   const thresholdToUse = isStartupOrRDDriven ? maxAllowedForStartups : maxAllowed;

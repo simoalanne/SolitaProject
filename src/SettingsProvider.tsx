@@ -2,9 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { SettingsContext, type Language, type Theme } from "./settings.ts";
 
 const useStoredState = <T extends string>(key: string, fallback: T) => {
-  const [value, setValue] = useState<T>(
-    () => (localStorage.getItem(key) as T | null) ?? fallback
-  );
+  const [value, setValue] = useState<T>(() => (localStorage.getItem(key) as T | null) ?? fallback);
   useEffect(() => localStorage.setItem(key, value), [key, value]);
   return [value, setValue] as const;
 };
@@ -19,8 +17,6 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   }, [theme]);
 
   return (
-    <SettingsContext value={{ theme, setTheme, language, setLanguage }}>
-      {children}
-    </SettingsContext>
+    <SettingsContext value={{ theme, setTheme, language, setLanguage }}>{children}</SettingsContext>
   );
 };
