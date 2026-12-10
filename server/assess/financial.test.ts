@@ -32,6 +32,7 @@ describe("getFinancialRiskForCompany", () => {
       baseProjectAssessmentConfig.thresholds.financialRisk
     );
     expect(result.result).toBe("high");
+    expect(result.rawScore).toBe(0);
   });
 
   it("should return n/a for startup/R&D driven company", () => {

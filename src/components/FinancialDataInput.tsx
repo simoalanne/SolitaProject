@@ -1,61 +1,61 @@
 import { useState } from "react";
-import { useTranslation } from "../i18n/useTranslation.tsx";
 import {
-  validateInput,
-  FinancialDataSchema,
   type FinancialData,
+  FinancialDataSchema,
+  validateInput,
 } from "../../shared/schema.ts";
+import { useTranslation } from "../i18n/useTranslation.tsx";
 import parseKauppalehtiData from "../utils/kauppalehtiParser.ts";
 import ToastMessage from "./ToastMessage.tsx";
-import ManualTab from "./ManualTab.tsx";
-import PasteTab from "./PasteTab.tsx";
 import "../styles/financialDataInput.css";
 
-interface Props {
+type Props = {
   onSyncToForm: (data?: FinancialData) => void;
   isSynced: boolean;
   businessId?: string;
-}
+};
 
-const empty = { revenues: Array(5).fill(""), profits: Array(5).fill("") };
+// Inputs start out empty instead of zero
+type Draft = Record<keyof FinancialData, (number | "")[]>;
+const emptyDraft: Draft = { revenues: Array(5).fill(""), profits: Array(5).fill("") };
 
 const FinancialDataInput = ({ onSyncToForm, isSynced, businessId }: Props) => {
   const { t } = useTranslation();
   const [tab, setTab] = useState<"manual" | "paste">("manual");
-  const [draft, setDraft] = useState<FinancialData>(empty);
-  const [toastMessage, setToastMessage] = useState<
-    { message: string; uuid: string } | undefined
-  >();
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [toast, setToast] = useState<{ message: string; id: string }>();
 
-  const valid = validateInput(draft, FinancialDataSchema).errors === null;
-
-  const save = (data?: FinancialData) => {
-    const result = validateInput(data ?? draft, FinancialDataSchema);
-    if (result.errors) return;
-    onSyncToForm(result.input); 
-  };
+  const validDraft = validateInput(draft, FinancialDataSchema).input;
 
   const clear = () => {
-    setDraft(empty);
+    setDraft(emptyDraft);
     onSyncToForm(undefined);
   };
 
-  const tryPaste = (txt: string) => {
-    const parsed = parseKauppalehtiData(txt);
-    const result = validateInput(parsed, FinancialDataSchema);
-
-    if (result.errors) {
-      setToastMessage({
-        message: t("parsing_failed_financial_data"),
-        uuid: crypto.randomUUID(),
-      });
+  const paste = (text: string) => {
+    const parsed = parseKauppalehtiData(text);
+    if (!parsed) {
+      setToast({ message: t("parsing_failed_financial_data"), id: crypto.randomUUID() });
       return;
     }
-
-    setDraft(result.input);
-    save(result.input);
+    setDraft(parsed);
+    onSyncToForm(parsed);
     setTab("manual");
   };
+
+  const row = (field: keyof FinancialData) =>
+    draft[field].map((value, i) => (
+      <input
+        key={i}
+        value={value}
+        type="number"
+        aria-label="fdi-input"
+        className="fdi-input"
+        onChange={(e) =>
+          setDraft((d) => ({ ...d, [field]: d[field].with(i, Number(e.target.value)) }))
+        }
+      />
+    ));
 
   return (
     <div className="fdi-container">
@@ -73,28 +73,51 @@ const FinancialDataInput = ({ onSyncToForm, isSynced, businessId }: Props) => {
           {t("paste_from_kauppalehti")}
         </button>
 
-        {valid && isSynced && (
+        {validDraft && isSynced && (
           <span className="fdi-valid-synced">{t("financial_data_synced")}</span>
         )}
       </div>
 
       {tab === "manual" && (
-        <ManualTab
-          draft={draft}
-          setDraft={setDraft}
-          isSynced={isSynced}
-          save={() => save()}
-          clear={clear}
-        />
+        <div>
+          <div className="fdi-grid">
+            <div>{t("revenues")}</div>
+            {row("revenues")}
+            <div>{t("profits")}</div>
+            {row("profits")}
+          </div>
+
+          <button
+            onClick={isSynced ? clear : () => validDraft && onSyncToForm(validDraft)}
+            className="fdi-save-btn"
+          >
+            {isSynced ? t("clear_financial_data") : t("save_financial_data")}
+          </button>
+        </div>
       )}
 
       {tab === "paste" && (
-        <PasteTab businessId={businessId} tryPaste={tryPaste} />
+        <div className="fdi-paste-container">
+          {businessId && (
+            <a
+              href={`https://www.kauppalehti.fi/yritykset/yritys/${businessId.replace("-", "")}#taloustiedot`}
+              target="_blank"
+              rel="noreferrer"
+              className="fdi-link"
+            >
+              {t("open_kauppalehti")}
+            </a>
+          )}
+          <textarea
+            value=""
+            className="fdi-textarea"
+            onChange={(e) => paste(e.target.value)}
+            placeholder={t("paste_financial_data")}
+          />
+        </div>
       )}
 
-      {toastMessage && (
-        <ToastMessage key={toastMessage.uuid} message={toastMessage.message} />
-      )}
+      {toast && <ToastMessage key={toast.id} message={toast.message} />}
     </div>
   );
 };

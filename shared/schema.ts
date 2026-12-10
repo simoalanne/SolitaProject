@@ -255,7 +255,7 @@ export const FinancialRiskSchema = z
     "Computed financial risk level of the company based on its financial data."
   );
 export const FundingHistorySchema = z
-  .enum(["none", "low", "medium", "high"])
+  .enum(["n/a", "none", "low", "medium", "high"])
   .describe(
     "Describes the past funding the company has received from Business Finland."
   );

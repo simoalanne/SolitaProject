@@ -1,57 +1,39 @@
-
-// Moved from src/frontend/src/components/PlaceHolderOutput.tsx
-// It will be decided later whether InputPage and OutputPage remain in pages/ or move to components/
-// import "../styles/base.css";
-import "../styles/base.css";
-import "../styles/outputPage.css"
-
-import { type ProjectOutput } from "../../shared/schema.ts";
-import { useContext } from "react";
-import { LanguageContext } from "../LanguageContext.tsx";
+import type { ProjectOutput, TrafficLight as Light } from "../../shared/schema.ts";
+import AnalysisList from "../components/AnalysisList.tsx";
+import Collapsible from "../components/Collapsible.tsx";
 import { useTranslation } from "../i18n/useTranslation.tsx";
 import { getExplanations } from "../utils/fundingAndFinancialRiskExplanations.ts";
-import Collapsible from "../components/Collapsible.tsx";
-import AnalysisList from "../components/AnalysisList.tsx";
-
-type Outcome = "green" | "yellow" | "red" | undefined;
+import "../styles/base.css";
+import "../styles/outputPage.css";
 
 type TrafficLightProps = {
   label?: string;
-  outcome: Outcome;
+  outcome?: Light;
   scale?: number;
 };
 
-const TrafficLight = ({ label, outcome, scale }: TrafficLightProps) => (
+const TrafficLight = ({ label, outcome, scale = 1 }: TrafficLightProps) => (
   <div className="trafficlight-items">
-    {label && <p><strong>{label}</strong></p>}
-    <div style={{ scale: scale ? scale : 1 }} className="trafficlights">
-      {["red", "yellow", "green"].map((color) => (
+    {label && (
+      <p>
+        <strong>{label}</strong>
+      </p>
+    )}
+    <div style={{ scale }} className="trafficlights">
+      {(["red", "yellow", "green"] as const).map((color) => (
         <span
           key={color}
           className={`dot ${color} ${outcome === color ? "active" : ""}`}
-          style={{ scale: scale ? scale : 1 }}
+          style={{ scale }}
         />
       ))}
     </div>
   </div>
 );
 
-const trafficLight = (color?: string): Outcome => {
-  if (!color) return undefined;
-  const col = color?.toLowerCase().trim();
-  if (col?.includes('green')) return 'green';
-  if (col?.includes('yellow')) return 'yellow';
-  if (col?.includes('red')) return 'red';
-};
-
-const PlaceHolderOutput = ({ output }: { output: ProjectOutput }) => {
-  const { language } = useContext(LanguageContext);
-  const { t } = useTranslation();
-
-  //color keys 
-  const innovationKey = trafficLight(output.llmProjectAssessment?.innovationTrafficLight);
-  const strategyKey = trafficLight(output.llmProjectAssessment?.strategicFitTrafficLight);
-  const overallTrafficLight = trafficLight(output.overallTrafficLight);
+const OutputPage = ({ output }: { output: ProjectOutput }) => {
+  const { t, language } = useTranslation();
+  const config = output.metadata.usedConfiguration;
 
   return (
     <div className="form-wrapper">
@@ -59,14 +41,22 @@ const PlaceHolderOutput = ({ output }: { output: ProjectOutput }) => {
       <div className="form output-form">
         <div className="trafficlights-container">
           <div className="trafficlight-items">
-            <TrafficLight outcome={innovationKey} label={t("innovation") + ":"} />
+            <TrafficLight
+              outcome={output.llmProjectAssessment?.innovationTrafficLight}
+              label={t("innovation") + ":"}
+            />
           </div>
-          {/* Overall assessment traffic light (Made it a little bigger) */}
           <div style={{ scale: "1.1", fontSize: "0.9em" }} className="trafficlight-items">
-            <TrafficLight outcome={overallTrafficLight} label={t("overall_assessment") + ":"} />
+            <TrafficLight
+              outcome={output.overallTrafficLight}
+              label={t("overall_assessment") + ":"}
+            />
           </div>
           <div className="trafficlight-items">
-            <TrafficLight outcome={strategyKey} label={t("strategic_fit") + ":"} />
+            <TrafficLight
+              outcome={output.llmProjectAssessment?.strategicFitTrafficLight}
+              label={t("strategic_fit") + ":"}
+            />
           </div>
         </div>
         <div className="result-container">
@@ -76,28 +66,33 @@ const PlaceHolderOutput = ({ output }: { output: ProjectOutput }) => {
               {output.companyEvaluations.map((evaluation) => (
                 <div key={evaluation.businessId} className="company-eval-item">
                   <Collapsible
-                    label={evaluation.displayName ? `${evaluation.displayName} (${evaluation.businessId})` : evaluation.businessId}
-                    defaultOpen={true}
-                    rightElement={
-                      <TrafficLight scale={0.9} outcome={trafficLight(evaluation.trafficLight)} label="" />
+                    label={
+                      evaluation.displayName
+                        ? `${evaluation.displayName} (${evaluation.businessId})`
+                        : evaluation.businessId
                     }
+                    defaultOpen
+                    rightElement={<TrafficLight scale={0.9} outcome={evaluation.trafficLight} />}
                   >
-                    {/* Nested Collapsibles */}
-                    <Collapsible label={`${t("financialRisk")} - ${t(evaluation.financialRisk.result)}`}>
+                    <Collapsible
+                      label={`${t("financialRisk")} - ${t(evaluation.financialRisk.result)}`}
+                    >
                       <AnalysisList
                         explanations={getExplanations(
                           evaluation.financialRisk.rules,
-                          output.metadata.usedConfiguration.financialRisk,
+                          config.financialRisk,
                           "fre"
                         )}
                       />
                     </Collapsible>
 
-                    <Collapsible label={`${t("fundingHistory")} - ${t(evaluation.fundingHistory.result)}`}>
+                    <Collapsible
+                      label={`${t("fundingHistory")} - ${t(evaluation.fundingHistory.result)}`}
+                    >
                       <AnalysisList
                         explanations={getExplanations(
                           evaluation.fundingHistory.rules,
-                          output.metadata.usedConfiguration.fundingHistory,
+                          config.fundingHistory,
                           "fhe"
                         )}
                       />
@@ -105,38 +100,40 @@ const PlaceHolderOutput = ({ output }: { output: ProjectOutput }) => {
 
                     <Collapsible label={t("llm_role_feedback")}>
                       <p className="llm-role-feedback">
-                        {evaluation.llmRoleAssessment?.feedback[language] || t("no_feedback_available")}
+                        {evaluation.llmRoleAssessment?.feedback[language] ??
+                          t("no_feedback_available")}
                       </p>
-                      {/* Traffic lights for clarity and relevancy */}
-                      <div style={{
-                        display: "grid",  
-                        gridTemplateColumns: "1fr 1fr",
-                        marginBottom: "1.0rem",
-                        marginLeft: "5.0rem",
-                        }}>
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "1fr 1fr",
+                          marginBottom: "1.0rem",
+                          marginLeft: "5.0rem",
+                        }}
+                      >
                         <TrafficLight
-                          outcome={trafficLight(evaluation.llmRoleAssessment?.clarity)}
+                          outcome={evaluation.llmRoleAssessment?.clarity}
                           label={t("clarity") + ":"}
                         />
                         <TrafficLight
-                          outcome={trafficLight(evaluation.llmRoleAssessment?.relevancy)}
+                          outcome={evaluation.llmRoleAssessment?.relevancy}
                           label={t("relevancy") + ":"}
                         />
                       </div>
                     </Collapsible>
                   </Collapsible>
                 </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="feedback-container">
-          <h3>{t("llm_feedback")}</h3>
-          <p>{output.llmProjectAssessment?.feedback[language] || t("no_feedback_available")}</p>
+          <div className="feedback-container">
+            <h3>{t("llm_feedback")}</h3>
+            <p>{output.llmProjectAssessment?.feedback[language] ?? t("no_feedback_available")}</p>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-  )
-}
+  );
+};
 
-export default PlaceHolderOutput;
+export default OutputPage;

@@ -1,13 +1,14 @@
 import { type FinancialRisk, type Consortium, type Rule } from "../../shared/schema.ts";
 import type { ProjectAssessmentConfig } from "../config.ts";
 import {
+  avg,
+  clamp,
   makeAssessment,
   makeRule,
+  outcomeFromBool,
   roundToTwoDecimals,
-  clamp,
   type Assessment,
 } from "./common.ts";
-import { outcomeFromBool, avg } from "./common.ts";
 
 type FinancialRiskCodes = keyof ProjectAssessmentConfig["financialRisk"];
 type FinancialRiskRule = Rule & { code: FinancialRiskCodes };
@@ -93,7 +94,7 @@ export const sanityChecks = (
   if (!latestNonZeroRevenue) {
     return {
       result: "high",
-      rawScore: 1,
+      rawScore: 0,
       rules: [
         {
           code: "noValidRevenueData" as FinancialRiskCodes,
@@ -111,7 +112,7 @@ export const sanityChecks = (
 
   // 4. A budget thats on completely different scale than financials is also inherently high risk
   if (ruleResult.outcome === "unfavorable") {
-    return { result: "high", rawScore: 1, rules: [ruleResult] };
+    return { result: "high", rawScore: 0, rules: [ruleResult] };
   }
 };
 

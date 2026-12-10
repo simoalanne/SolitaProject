@@ -39,8 +39,6 @@ export const getFundingHistoryForCompany = (
     };
   }
 
-  fundingEntry.sort((a, b) => a.year - b.year);
-
   const rules = [
     makeRule(
       hasTooRecentFunding,
@@ -75,7 +73,7 @@ export const hasTooRecentFunding = (
 ): FundingRule => {
   // The threshold should generally be configured to be lower for startups and R&D driven companies
   const thresholdToUse = isStartupOrRDDriven ? startupMinYearsAgo : minYearsAgo;
-  const latest = funding.at(-1)!.year;
+  const latest = Math.max(...funding.map((f) => f.year));
   const currentYear = new Date().getFullYear();
   const tooRecent = latest >= currentYear - thresholdToUse;
   return {

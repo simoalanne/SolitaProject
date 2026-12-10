@@ -89,8 +89,6 @@ const assessProject = async (
     projectFeedback?.innovationTrafficLight,
     projectFeedback?.strategicFitTrafficLight
   );
-  // won't mutate the imported config because deepMerge calls structuredClone internally
-  (config.weights as Configuration["weights"]).perCompany = companyWeights;
   const endTime = Date.now();
   return {
     companyEvaluations,
@@ -100,7 +98,10 @@ const assessProject = async (
     metadata: {
       assessmentTimeMs: endTime - startTime,
       generatedAt: new Date(endTime).toISOString(),
-      usedConfiguration: config as unknown as Configuration,
+      usedConfiguration: {
+        ...config,
+        weights: { ...config.weights, perCompany: companyWeights },
+      } as unknown as Configuration,
     },
   };
 };

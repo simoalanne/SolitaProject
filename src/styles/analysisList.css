@@ -31,32 +31,32 @@
   margin-left: 0.5rem;
 }
 
-.analysis-list.light .analysis-item.favorable {
+.analysis-list .analysis-item.favorable {
   background-color: #e6ffed;
   color: #0a3d16;
 }
 
-.analysis-list.light .analysis-item.unfavorable {
+.analysis-list .analysis-item.unfavorable {
   background-color: #ffe6e6;
   color: #660000;
 }
 
-.analysis-list.light .analysis-item.na {
+.analysis-list .analysis-item.na {
   background-color: #f0f0f0;
   color: #333;
 }
 
-.analysis-list.dark .analysis-item.favorable {
+[data-theme="dark"] .analysis-list .analysis-item.favorable {
   background-color: #064e2d;
   color: #b6f2c3;
 }
 
-.analysis-list.dark .analysis-item.unfavorable {
+[data-theme="dark"] .analysis-list .analysis-item.unfavorable {
   background-color: #4d0000;
   color: #ffb3b3;
 }
 
-.analysis-list.dark .analysis-item.na {
+[data-theme="dark"] .analysis-list .analysis-item.na {
   background-color: #333;
   color: #ccc;
 }

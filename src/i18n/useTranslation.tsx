@@ -1,30 +1,20 @@
-import { useContext, useCallback } from "react";
-import { LanguageContext } from "../LanguageContext.tsx";
+import { useCallback, useContext } from "react";
+import { SettingsContext } from "../settings.ts";
 import { translations, type TranslationKey } from "./translations.ts";
 
-// Simple interpolation helper: replace {var} placeholders with provided vars
-const interpolate = (template: string, vars?: Record<string, string | number>) => {
-  if (!vars) return template;
-  return template.replace(/\{([^}]+)\}/g, (_, k) => {
-    const val = vars[k];
-    return val === undefined ? `{${k}}` : String(val);
-  });
-};
-
 export const useTranslation = () => {
-  const { language } = useContext(LanguageContext);
+  const { language } = useContext(SettingsContext);
 
+  /** Translates the key and replaces its {placeholders} with the given vars. */
   const t = useCallback(
-    (key: TranslationKey, vars?: Record<string, string | number>) => {
-      const lang = (language as keyof typeof translations) || "en";
-      const val = translations[lang]?.[key] ?? translations["en"][key];
-      if (!val) return key;
-      return interpolate(val as string, vars);
+    (key: TranslationKey, vars: Record<string, string | number> = {}) => {
+      const template: string = translations[language][key] ?? key;
+      return template.replace(/\{([^}]+)\}/g, (match, name: string) =>
+        name in vars ? String(vars[name]) : match
+      );
     },
     [language]
   );
 
-  return { t, language } as const;
+  return { t, language };
 };
-
-export default useTranslation;

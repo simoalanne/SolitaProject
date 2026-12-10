@@ -1,4 +1,5 @@
 import { distance } from "fastest-levenshtein";
+import type { CompanySuggestion } from "../../shared/schema.ts";
 
 type Company = {
   businessId: { value: string };
@@ -10,18 +11,16 @@ type YtjApiResponse = {
   companies: Company[];
 };
 
-type MatchedCompanies = { businessId: string; name: string }[];
-
 const baseUrl = "https://avoindata.prh.fi/opendata-ytj-api/v3/companies";
 
 /**
- *Fetches the company name for a given business ID.
+ * Fetches the company name for a given business ID.
  * @param businessId - The business ID of the company
  * @returns List with single matched company or empty list if not found
  */
 export const getCompanyNameFromBusinessId = async (
   businessId: string
-): Promise<MatchedCompanies> => {
+): Promise<CompanySuggestion[]> => {
   const data = await fetch(`${baseUrl}?businessId=${businessId}`);
   const transformed = transformApiResponse(await data.json(), "");
   const name = transformed[0]?.name;
@@ -51,39 +50,35 @@ export const autoCompleteCompanyName = async (
  * name similarity to the target name.
  * @param json - YTJ API response
  * @param targetName - The name to compare against for sorting
- * @returns List of matched companies or
+ * @returns List of matched companies
  */
 const transformApiResponse = (
   json: YtjApiResponse,
   targetName: string
-): MatchedCompanies => {
+): CompanySuggestion[] => {
   if (json.totalResults === 0) return [];
+  const target = targetName.toLowerCase().trim();
   return json.companies
+    .map((company) => ({
+      businessId: company.businessId.value,
+      name: company.names[0].name,
+    }))
     .map((company) => {
+      const normalized = company.name.toLowerCase().trim();
       return {
-        businessId: company.businessId.value,
-        name: company.names[0].name,
+        company,
+        startsWithTarget: normalized.startsWith(target),
+        distance: distance(normalized, target),
+        length: normalized.length,
       };
     })
-    .sort((a, b) => {
-      const normalizedA = a.name.toLowerCase().trim();
-      const normalizedB = b.name.toLowerCase().trim();
-      const normalizedTarget = targetName.toLowerCase().trim();
-      
-      // 1. Prioritize exact matches or those that start with the target name
-      const aStarts = normalizedA.startsWith(normalizedTarget);
-      const bStarts = normalizedB.startsWith(normalizedTarget);
-      if (aStarts && !bStarts) return -1;
-      if (!aStarts && bStarts) return 1;
-      
-      // 2. Then sort by Levenshtein distance to the target name
-      const distA = distance(normalizedA, normalizedTarget);
-      const distB = distance(normalizedB, normalizedTarget);
-      if (distA !== distB) {
-        return distA - distB;
-      }
-      
-      // 3. Finally, sort by name length (shorter names first)
-      return normalizedA.length - normalizedB.length;
-    });
+    // Names starting with the target first, then the closest by Levenshtein
+    // distance, then the shortest
+    .sort(
+      (a, b) =>
+        Number(b.startsWithTarget) - Number(a.startsWithTarget) ||
+        a.distance - b.distance ||
+        a.length - b.length
+    )
+    .map(({ company }) => company);
 };

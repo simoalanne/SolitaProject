@@ -31,24 +31,24 @@
 }
 
 /* Light theme */
-.toggle-button.light.on {
+.toggle-button.on {
   background-color: #4caf50;
 }
-.toggle-button.light.off {
+.toggle-button.off {
   background-color: #ccc;
 }
-.toggle-button.light .toggle-thumb {
+.toggle-button .toggle-thumb {
   background-color: #fff;
 }
 
 /* Dark theme */
-.toggle-button.dark.on {
+[data-theme="dark"] .toggle-button.on {
   background-color: #5cb85c;
 }
-.toggle-button.dark.off {
+[data-theme="dark"] .toggle-button.off {
   background-color: #555;
 }
-.toggle-button.dark .toggle-thumb {
+[data-theme="dark"] .toggle-button .toggle-thumb {
   background-color: #eee;
 }
 

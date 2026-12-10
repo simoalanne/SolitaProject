@@ -8,13 +8,9 @@ type AutoCompleteInputProps = {
   placeholder?: string;
   valueValidated: boolean;
   companyNameSuffix?: string;
-  onFocus?: () => void;
-  onBlur?: () => void;
 };
 
-// This component was fully vibecoded so it may have bugs :D
-// Styles could be moved to CSS file but because many are conditional they
-// are inline here for now.
+// Styles are inline because most of them are conditional
 const AutoCompleteInput = ({
   value,
   onChange,
@@ -23,8 +19,6 @@ const AutoCompleteInput = ({
   placeholder,
   valueValidated,
   companyNameSuffix,
-  onFocus = () => {},
-  onBlur = () => {},
 }: AutoCompleteInputProps) => {
   const [focused, setFocused] = useState(false);
   const shouldShowSuggestions = focused && suggestions.length > 0;
@@ -37,14 +31,8 @@ const AutoCompleteInput = ({
         aria-label="id-input"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          onFocus={() => {
-            setFocused(true);
-            onFocus();
-          }}
-          onBlur={() => {
-            setFocused(false);
-            onBlur();
-          }}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           placeholder={placeholder}
           style={{
             width: "100%",

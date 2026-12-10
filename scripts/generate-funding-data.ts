@@ -23,7 +23,6 @@ const fetchCsv = async (): Promise<string> => {
     const btn = document.querySelector("button.csv");
     // The export function lives in the Angular scope of the button. It's
     // replicated here with fetch instead of opening the file in a new tab.
-    // oxlint-disable-next-line typescript/no-explicit-any
     const scope = (window as any).angular.element(btn).scope();
     const file = await scope.ext.model.exportData(
       "CSV_C",

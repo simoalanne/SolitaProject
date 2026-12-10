@@ -1,8 +1,6 @@
 import { type AnalysisExplanations } from "../utils/fundingAndFinancialRiskExplanations.ts";
 import { useTranslation } from "../i18n/useTranslation.tsx";
 import { CheckCircle, XCircle, MinusCircle } from "lucide-react";
-import { useContext } from "react";
-import { ThemeContext } from "../ThemeContext.tsx";
 import "../styles/analysisList.css";
 
 type AnalysisListProps = {
@@ -11,7 +9,6 @@ type AnalysisListProps = {
 
 const AnalysisList = ({ explanations }: AnalysisListProps) => {
   const { t } = useTranslation();
-  const { theme } = useContext(ThemeContext);
 
   const BoldNumericPartsFromString = ({ text }: { text: string }) => {
     // Match numbers with optional dots between digits, optionally followed by optional space and € or %
@@ -31,9 +28,8 @@ const AnalysisList = ({ explanations }: AnalysisListProps) => {
     "n/a": <MinusCircle className="analysis-icon na" />,
   }[outcome]);
 
-  // TODO: Render some kind of donut chart or similar below the list that lists all rules and their weights
   return (
-    <ul className={`analysis-list ${theme}`}>
+    <ul className="analysis-list">
       {explanations.map((e) => (
         <li key={e.key} className={`analysis-item ${e.outcome === "n/a" ? "na" : e.outcome}`}>
           {getOutcomeIcon(e.outcome)}

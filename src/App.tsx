@@ -1,47 +1,22 @@
-import { BrowserRouter } from "react-router";
+import { BrowserRouter, Route, Routes } from "react-router";
 import { NavBar } from "./components/NavBar.tsx";
-import { AppRoutes } from "./routes/AppRoutes.tsx";
-// Theme is applied via CSS variables (index.css) which read the document data-theme attribute.
-// App no longer needs to read ThemeContext for color; ThemeContext still controls the attribute.
+import AboutPage from "./pages/AboutPage.tsx";
+import InputPage from "./pages/InputPage.tsx";
+import SettingsPage from "./pages/SettingsPage.tsx";
 
-//import PlaceHolderOutput from "./components/PlaceHolderOutput";
-const App = () => {
-  // colors are handled by CSS variables --bg-color and --text-color
-  const backgroundColor = "var(--bg-color)";
-  const color = "var(--text-color)";
-
-  return (
-    <BrowserRouter>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          minHeight: "100vh",
-          width: "100%",
-          backgroundColor,
-          color,
-        }}
-      >
-
-        {/* Navbar at top */}
-        <NavBar />
-
-        {/* Main content */}
-        <div
-          style={{
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            textAlign: "center",
-          }}
-        >
-          <AppRoutes />
-        </div>
-      </div>
-    </BrowserRouter>
-  );
-};
+const App = () => (
+  <BrowserRouter>
+    <div className="app">
+      <NavBar />
+      <main className="app-main">
+        <Routes>
+          <Route path="/" element={<InputPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/about" element={<AboutPage />} />
+        </Routes>
+      </main>
+    </div>
+  </BrowserRouter>
+);
 
 export default App;

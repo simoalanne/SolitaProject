@@ -1,8 +1,7 @@
-import React from "react";
 import { useTranslation } from "../i18n/useTranslation.tsx";
 import "../styles/aboutPage.css";
 
-export const AboutPage: React.FC = () => {
+const AboutPage = () => {
   const { t } = useTranslation();
 
   return (
@@ -65,3 +64,5 @@ export const AboutPage: React.FC = () => {
     </div>
   );
 };
+
+export default AboutPage;

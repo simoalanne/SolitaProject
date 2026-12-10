@@ -115,11 +115,11 @@ const baseProjectAssessmentConfig = {
     },
   },
   thresholds: {
-    // In the future these could just share the same Trafficlight structure or
-    // be removed altogether and let frontend transform raw scores to whatever
-    // structure it wants internally
+    // Scores are between 0 (worst) and 1 (best). A score maps to the first
+    // label whose threshold it doesn't exceed.
     financialRisk: { low: 1, medium: 0.66, high: 0.33 },
-    fundingHistory: { high: 1, medium: 0.66, low: 0.33, none: 0 },
+    // "none" is only used when the company has no funding history at all
+    fundingHistory: { low: 1, medium: 0.66, high: 0.33 },
     trafficLight: { green: 0.75, yellow: 0.5, red: 0.25 },
   },
   shared: {
