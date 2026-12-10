@@ -25,7 +25,6 @@ Full-stack application designed to evaluate multi-company R&D or innovation proj
 - [Running the Project](#running-the-project)
   - [Environment Variables](#environment-variables)
 - [API Documentation](#api-documentation)
-- [Data Sources](#data-sources)
 
 ## Concept
 
@@ -66,8 +65,8 @@ Finland has no public API for company financials, so the tool provides two user-
 ### Funding History
 Historical funding information is sourced from Business Finland.  
 Because there is no official API for this data either, the repository includes:
-- A local dataset stored in the backend  
-- A Playwright-based automation script for downloading updated funding files from the Business Finland website  
+- A local dataset stored in the backend (`server/businessFinlandFundingData.json`)  
+- A Playwright-based automation script for downloading updated funding files from the Business Finland website (`pnpm generate-funding-data`)  
 
 This keeps funding history data easily and reliably up to date.
 
@@ -98,44 +97,63 @@ Company-level scores are scaled according to each company’s relative budget sh
 ## Tech Stack
 
 - Frontend: React, TypeScript, Vite  
-- Backend: Express, TypeScript  
+- Backend: Express, TypeScript, deployed as a Vercel serverless function (`api/index.ts`)  
 - Validation & Shared Models: Zod  
-- OpenAPI: Live, partly automated API documentation generated from Zod schemas  
-- Automation: Playwright script for funding data retrieval (located in `src/setup/`)  
-- Containerization: Docker  
+- OpenAPI: Live API documentation generated from Zod schemas  
+- Automation: Playwright script for funding data retrieval (`scripts/generate-funding-data.ts`)  
+- Tooling: pnpm, Vitest, Oxlint, Oxfmt, Lefthook  
+
+## Project Structure
+
+```
+api/       Vercel function entry, serves every /api/* request
+server/    Backend: Express app, assessment rules, company search, AI client
+shared/    Zod schemas and types shared by the frontend and the backend
+src/       Frontend React app
+scripts/   Funding data generator
+```
 
 ## Running the Project
 
-Install dependencies:
+Requires Node.js 24+ and pnpm.
+
+Install dependencies (also installs the Git hooks):
 ```
-npm install
+pnpm install
 ```
 
-Start both backend and frontend:
+Development mode (the Vite dev server serves the API as well):
 ```
-npm run start
-```
-
-Development mode:
-```
-npm run dev
+pnpm dev
 ```
 
-Run via Docker:
+Other scripts:
 ```
-npm run start:docker
+pnpm build        # production build of the frontend
+pnpm test         # run tests
+pnpm lint         # oxlint
+pnpm format       # oxfmt
+pnpm typecheck    # tsc
 ```
+
+## Deployment
+
+The project deploys to Vercel as is: the frontend is built with Vite and served
+statically, and `api/index.ts` runs the Express app as a serverless function
+(see `vercel.json`). Set `GEMINI_API_KEY` in the project's environment variables.
 
 ### Environment Variables
-Create `src/backend/.env`:
+Create `.env` in the project root:
 ```
 GEMINI_API_KEY=your_key_here
+# Optional, defaults to gemini-flash-latest
+GOOGLE_GEMINI_MODEL=
 ```
-Optional — without it, the AI analysis is simply skipped.
+Optional: without the key the AI analysis is simply skipped.
 
 ## API Documentation
 
 OpenAPI documentation is available at runtime:
 ```
-http://localhost:3000/api/docs/
+http://localhost:5173/api/docs
 ```

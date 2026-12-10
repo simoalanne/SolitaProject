@@ -1,0 +1,10 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: lint
+      glob: "*.{ts,tsx}"
+      run: pnpm oxlint {staged_files}
+    - name: format
+      glob: "*.{ts,tsx,json,css,md,html,yml,yaml}"
+      run: pnpm oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true

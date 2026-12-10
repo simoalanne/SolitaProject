@@ -1,0 +1,7 @@
+allowBuilds:
+  lefthook: true
+  protobufjs: false
+minimumReleaseAgeExclude:
+  - '@google/genai@3.9.0'
+  - '@types/node@26.6.12'
+  - react-router@8.5.4
