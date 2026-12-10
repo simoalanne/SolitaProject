@@ -1,6 +1,5 @@
 import { Minus, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useDebouncedCallback } from "use-debounce";
+import { useEffect, useRef, useState } from "react";
 import {
   businessIdSchema,
   type Company,
@@ -69,15 +68,22 @@ const InputPage = () => {
     })();
   }, []);
 
-  const fetchSuggestions = useDebouncedCallback(async (input: string) => {
-    if (input.length < 3) return setSuggestions([]);
-    const response = await fetch(
-      isBusinessId(input)
-        ? `/api/companies/by-business-id?businessId=${encodeURIComponent(input)}`
-        : `/api/companies/autocomplete?partialName=${encodeURIComponent(input)}&limit=5`,
-    );
-    setSuggestions(response.ok ? (await response.json()).companies : []);
-  }, 300);
+  // Suggestions are fetched once the user has stopped typing for a moment
+  const suggestionTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(suggestionTimer.current), []);
+
+  const fetchSuggestions = (input: string) => {
+    clearTimeout(suggestionTimer.current);
+    suggestionTimer.current = setTimeout(async () => {
+      if (input.length < 3) return setSuggestions([]);
+      const response = await fetch(
+        isBusinessId(input)
+          ? `/api/companies/by-business-id?businessId=${encodeURIComponent(input)}`
+          : `/api/companies/autocomplete?partialName=${encodeURIComponent(input)}&limit=5`,
+      );
+      setSuggestions(response.ok ? (await response.json()).companies : []);
+    }, 300);
+  };
 
   const errorMessage = (code: ErrorCode) =>
     t(`error_${code}`, { percent: maxFundingRequestRatioToBudget * 100 });

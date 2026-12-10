@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getCompanyNameFromBusinessId, autoCompleteCompanyName } from "./service.ts";
+import { autoCompleteCompanyName, distance, getCompanyNameFromBusinessId } from "./service.ts";
 
 describe("getCompanyNameFromBusinessId", () => {
   it("Should find Nokia Oyj with Business ID", async () => {
@@ -21,5 +21,14 @@ describe("autoCompleteCompanyName", () => {
     const limit = 1;
     const result = await autoCompleteCompanyName(partialName, limit);
     expect(result[0].name).toBe("Nokia Oyj");
+  });
+});
+
+describe("distance", () => {
+  it("Should count single character edits", () => {
+    expect(distance("kitten", "sitting")).toBe(3);
+    expect(distance("", "abc")).toBe(3);
+    expect(distance("nokia", "nokia")).toBe(0);
+    expect(distance("solita", "solitas")).toBe(1);
   });
 });

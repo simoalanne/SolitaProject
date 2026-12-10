@@ -1,4 +1,3 @@
-import { distance } from "fastest-levenshtein";
 import type { CompanySuggestion } from "../../shared/schema.ts";
 
 type Company = {
@@ -9,6 +8,23 @@ type Company = {
 type YtjApiResponse = {
   totalResults: number;
   companies: Company[];
+};
+
+/** Levenshtein distance: the number of single character edits between the strings. */
+export const distance = (a: string, b: string) => {
+  let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++) {
+      current[j] = Math.min(
+        previous[j] + 1,
+        current[j - 1] + 1,
+        previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    }
+    previous = current;
+  }
+  return previous[b.length];
 };
 
 const baseUrl = "https://avoindata.prh.fi/opendata-ytj-api/v3/companies";
