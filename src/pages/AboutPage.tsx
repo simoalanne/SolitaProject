@@ -52,7 +52,7 @@ const AboutPage = () => {
         <p>
           {t("about_open_source")}
           <a
-            href="https://github.com/simoalanne/SolitaProject"
+            href="https://github.com/simoalanne/funding-assessment-tool"
             target="_blank"
             rel="noopener noreferrer"
             className="about-link"
